@@ -145,11 +145,16 @@ def merge_auth_headers(
 ) -> None:
     """Merge authentication headers into client kwargs in-place.
 
+    Only `client_kwargs` itself is updated; any existing `headers` dict is
+    replaced with a merged copy rather than mutated, so credentials never
+    leak into a dict owned by the caller.
+
     Args:
         client_kwargs: The client kwargs dict to update.
         auth_headers: Headers to merge (typically from `parse_url_with_auth`).
     """
     if auth_headers:
-        headers = client_kwargs.get("headers", {})
-        headers.update(auth_headers)
-        client_kwargs["headers"] = headers
+        client_kwargs["headers"] = {
+            **client_kwargs.get("headers", {}),
+            **auth_headers,
+        }

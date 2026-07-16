@@ -174,6 +174,26 @@ class TestChatOllamaUrlAuth:
             host=expected_url, headers=expected_headers
         )
 
+    @patch("langchain_ollama.chat_models.Client")
+    @patch("langchain_ollama.chat_models.AsyncClient")
+    def test_chat_ollama_url_auth_does_not_mutate_client_kwargs(
+        self, mock_async_client: MagicMock, mock_client: MagicMock
+    ) -> None:
+        """Test that merging URL auth headers leaves the caller's dict untouched."""
+        existing_headers = {"User-Agent": "test-agent"}
+        client_kwargs = {"headers": existing_headers}
+
+        ChatOllama(
+            model=MODEL_NAME,
+            base_url="https://user:password@ollama.example.com:11434",
+            client_kwargs=client_kwargs,
+        )
+
+        assert client_kwargs == {"headers": {"User-Agent": "test-agent"}}
+        assert existing_headers == {"User-Agent": "test-agent"}
+        mock_client.assert_called_once()
+        mock_async_client.assert_called_once()
+
 
 class TestOllamaLLMUrlAuth:
     """Test URL authentication integration with OllamaLLM."""
@@ -200,6 +220,26 @@ class TestOllamaLLMUrlAuth:
             host=expected_url, headers=expected_headers
         )
 
+    @patch("langchain_ollama.llms.Client")
+    @patch("langchain_ollama.llms.AsyncClient")
+    def test_ollama_llm_url_auth_does_not_mutate_client_kwargs(
+        self, mock_async_client: MagicMock, mock_client: MagicMock
+    ) -> None:
+        """Test that merging URL auth headers leaves the caller's dict untouched."""
+        existing_headers = {"User-Agent": "test-agent"}
+        client_kwargs = {"headers": existing_headers}
+
+        OllamaLLM(
+            model=MODEL_NAME,
+            base_url="https://user:password@ollama.example.com:11434",
+            client_kwargs=client_kwargs,
+        )
+
+        assert client_kwargs == {"headers": {"User-Agent": "test-agent"}}
+        assert existing_headers == {"User-Agent": "test-agent"}
+        mock_client.assert_called_once()
+        mock_async_client.assert_called_once()
+
 
 class TestOllamaEmbeddingsUrlAuth:
     """Test URL authentication integration with OllamaEmbeddings."""
@@ -225,6 +265,26 @@ class TestOllamaEmbeddingsUrlAuth:
         mock_async_client.assert_called_once_with(
             host=expected_url, headers=expected_headers
         )
+
+    @patch("langchain_ollama.embeddings.Client")
+    @patch("langchain_ollama.embeddings.AsyncClient")
+    def test_ollama_embeddings_url_auth_does_not_mutate_client_kwargs(
+        self, mock_async_client: MagicMock, mock_client: MagicMock
+    ) -> None:
+        """Test that merging URL auth headers leaves the caller's dict untouched."""
+        existing_headers = {"User-Agent": "test-agent"}
+        client_kwargs = {"headers": existing_headers}
+
+        OllamaEmbeddings(
+            model=MODEL_NAME,
+            base_url="https://user:password@ollama.example.com:11434",
+            client_kwargs=client_kwargs,
+        )
+
+        assert client_kwargs == {"headers": {"User-Agent": "test-agent"}}
+        assert existing_headers == {"User-Agent": "test-agent"}
+        mock_client.assert_called_once()
+        mock_async_client.assert_called_once()
 
 
 class TestUrlAuthEdgeCases:
