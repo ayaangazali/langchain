@@ -5,6 +5,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolCall, ToolMessa
 from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 
+from langchain.agents import middleware
 from langchain.agents.factory import create_agent
 from langchain.agents.middleware.tool_call_limit import (
     ExitBehavior,
@@ -817,3 +818,9 @@ def test_parallel_mixed_tool_calls_with_specific_tool_limit() -> None:
     assert len(search_success) == 1, "Should have 1 successful search call"
     assert len(search_blocked) == 2, "Should have 2 blocked search calls"
     assert len(calc_success) == 2, "All calculator calls should succeed (not limited)"
+
+
+def test_exceptions_importable_from_public_namespace() -> None:
+    """Test that the documented exception is exported from the public middleware namespace."""
+    assert middleware.ToolCallLimitExceededError is ToolCallLimitExceededError
+    assert "ToolCallLimitExceededError" in middleware.__all__

@@ -6,6 +6,7 @@ from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.runtime import Runtime
 
+from langchain.agents import middleware
 from langchain.agents.factory import create_agent
 from langchain.agents.middleware import InputAgentState
 from langchain.agents.middleware.model_call_limit import (
@@ -231,3 +232,9 @@ def test_run_limit_resets_between_invocations() -> None:
         agent.invoke(InputAgentState(messages=[HumanMessage("Hello fourth")]), thread_config)
     error_msg = str(exc_info.value)
     assert "thread limit (3/3)" in error_msg
+
+
+def test_exceptions_importable_from_public_namespace() -> None:
+    """Test that the documented exception is exported from the public middleware namespace."""
+    assert middleware.ModelCallLimitExceededError is ModelCallLimitExceededError
+    assert "ModelCallLimitExceededError" in middleware.__all__
